@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useSite, whatsappLink } from '../lib/SiteContext.jsx';
+import { WhatsAppIcon } from './ui.jsx';
+
+const NAV = [
+  ['/portfolio', 'Portfolio'],
+  ['/services', 'Services'],
+  ['/about', 'About'],
+  ['/bookings', 'Packages & Booking'],
+  ['/contact', 'Contact'],
+];
+
+export function Logo() {
+  return (
+    <Link to="/" className="logo" aria-label="REDmann Studios home">
+      <span className="logo-word">
+        <b>RED</b>mann
+      </span>
+      <span className="logo-sub">Studios</span>
+    </Link>
+  );
+}
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+  }, [open]);
+
+  return (
+    <header className={`site-header ${scrolled ? 'scrolled' : ''} ${open ? 'menu-open' : ''}`}>
+      <div className="container bar">
+        <Logo />
+        <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
+          {NAV.map(([to, label]) => (
+            <NavLink key={to} to={to} className="navlink">
+              {label}
+            </NavLink>
+          ))}
+          <Link to="/bookings#book" className="btn btn-sm">
+            Book a Session
+          </Link>
+        </nav>
+        <button className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function Footer() {
+  const { settings } = useSite();
+  const c = settings.contact;
+  return (
+    <footer className="footer">
+      <div className="container">
+        <div className="footer-top">
+          <div>
+            <span className="logo-word" style={{ fontFamily: 'var(--serif)', fontSize: 34 }}>
+              <b>RED</b>mann Studios
+            </span>
+            <p className="footer-tag">
+              Love in Every Frame.
+              <br />
+              Care in Every Detail.
+            </p>
+          </div>
+          <div>
+            <h5>Studio</h5>
+            <ul>
+              <li><Link to="/portfolio">Portfolio</Link></li>
+              <li><Link to="/services">Services</Link></li>
+              <li><Link to="/about">About</Link></li>
+              <li><Link to="/bookings">Packages</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Book</h5>
+            <ul>
+              <li><Link to="/bookings#book">Book a session</Link></li>
+              <li><Link to="/bookings#enquire">Project enquiry</Link></li>
+              <li><Link to="/pay">Pay for a booking</Link></li>
+              <li><Link to="/contact">Contact</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h5>Contact</h5>
+            <ul>
+              <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
+              <li><a href={whatsappLink(c)} target="_blank" rel="noreferrer">WhatsApp {c.phone}</a></li>
+              <li><a href={`https://instagram.com/${c.instagram}`} target="_blank" rel="noreferrer">Instagram @{c.instagram}</a></li>
+              <li>{c.location}</li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} REDmann Studios. All rights reserved.</span>
+          <span>Photography · Cinematography · Creative Production</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function WhatsAppButton() {
+  const { settings } = useSite();
+  return (
+    <a className="wa" href={whatsappLink(settings.contact)} target="_blank" rel="noreferrer" aria-label="Chat with REDmann on WhatsApp">
+      <WhatsAppIcon />
+      <span>Chat on WhatsApp</span>
+    </a>
+  );
+}
+
+export default function Layout() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const el = document.getElementById(hash.slice(1));
+      if (el) return void setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 60);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return (
+    <>
+      <a href="#main" className="skip">Skip to content</a>
+      <Header />
+      <main id="main">
+        <Outlet />
+      </main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  );
+}
