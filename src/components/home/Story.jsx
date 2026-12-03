@@ -64,6 +64,9 @@ export function Aperture({ image }) {
           ))}
         </m.svg>
 
+        <div className="ap-label" aria-hidden="true">
+          <b>(02)</b> Our philosophy, in three words
+        </div>
         <div className="ap-readout" aria-hidden="true">
           <span ref={fstop}>f/16</span>
           <small>Opening the aperture</small>
@@ -106,33 +109,43 @@ export function HorizontalWork({ projects, categories }) {
   return (
     <section ref={ref} className="hw" style={{ height: `calc(100vh + ${dist}px)` }}>
       <div className="hw-sticky">
-        <m.div ref={track} className="hw-track" style={{ x }}>
-          <div className="hw-intro">
-            <span className="eyebrow">Featured work</span>
-            <h2 className="hw-title">
-              Stories
-              <br />
-              <em>we've told.</em>
-            </h2>
-            <p className="muted">Keep scrolling — the frames move sideways.</p>
-          </div>
-          {projects.map((pr, i) => (
-            <Link key={pr._id} to={`/portfolio/${pr.slug}`} className={`hw-card ${i % 2 ? 'hw-card-low' : ''}`} data-cursor="View">
-              <div className="hw-img">
-                <Img image={pr.cover} sizes="(max-width:760px) 80vw, 34vw" alt={pr.cover?.alt || pr.title} />
-              </div>
-              <div className="hw-meta">
-                <span className="hw-num">{String(i + 1).padStart(2, '0')}</span>
-                <span className="hw-name">{pr.title}</span>
-                <span className="card-cat">{categories.find((c) => c.key === pr.category)?.label.split(' & ')[0]}</span>
-              </div>
+        <div className="hw-head" aria-hidden="true">
+          <span>
+            <b>(03)</b> Featured stories
+          </span>
+          <span>{String(projects.length).padStart(2, '0')} frames · scroll</span>
+        </div>
+        <div className="strip">
+          <m.div ref={track} className="hw-track" style={{ x }}>
+            <div className="hw-intro">
+              <h2 className="hw-title">
+                Stories
+                <br />
+                <em>we've told.</em>
+              </h2>
+              <p>A roll of recent favourites — portraits, vows, celebrations and campaigns.</p>
+            </div>
+            {projects.map((pr, i) => (
+              <Link key={pr._id} to={`/portfolio/${pr.slug}`} className="hw-card" data-cursor="View">
+                <span className="hw-code" aria-hidden="true">
+                  <span>REDMANN 400</span>
+                  <span>▸ {String(i + 1).padStart(2, '0')}A</span>
+                </span>
+                <div className="hw-img">
+                  <Img image={pr.cover} sizes="(max-width:760px) 72vw, 26vw" alt={pr.cover?.alt || pr.title} />
+                </div>
+                <div className="hw-meta">
+                  <span className="hw-name">{pr.title}</span>
+                  <span className="card-cat">{categories.find((c) => c.key === pr.category)?.label.split(' & ')[0]}</span>
+                </div>
+              </Link>
+            ))}
+            <Link to="/portfolio" className="hw-end" data-cursor="Explore">
+              <span>All work</span>
+              <span className="hw-arrow">→</span>
             </Link>
-          ))}
-          <Link to="/portfolio" className="hw-end" data-cursor="Explore">
-            <span>All work</span>
-            <span className="hw-arrow">→</span>
-          </Link>
-        </m.div>
+          </m.div>
+        </div>
         <div className="hw-progress">
           <m.i style={{ scaleX: progress }} />
         </div>
@@ -168,10 +181,10 @@ export function ServicesIndex({ services }) {
           onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
         >
           <span className="si-num">{String(i + 1).padStart(2, '0')}</span>
-          <span className="si-title">{s.title.replace(' Photography', '')}</span>
+          <span className="si-title">{splitTitle(s.title)}</span>
           <span className="si-tag">
             {s.tagline}
-            {s.startingFrom ? <b> · from {naira(s.startingFrom)}</b> : null}
+            <b>{s.startingFrom ? `From ${naira(s.startingFrom)}` : 'Custom quotation'}</b>
           </span>
           <span className="si-arrow">↗</span>
         </Link>
@@ -185,15 +198,28 @@ export function ServicesIndex({ services }) {
   );
 }
 
-/* ---------------------------------------------- */
-/* Process: from first hello to the final frame    */
-/* ---------------------------------------------- */
+
+/** "Portrait & Lifestyle Photography" → Portrait <em>& Lifestyle</em> */
+function splitTitle(title) {
+  const t = title.replace(' Photography', '');
+  const i = t.indexOf(' & ');
+  if (i === -1) return t;
+  return (
+    <>
+      {t.slice(0, i)} <em>{t.slice(i + 1)}</em>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------- */
+/* Process told as a darkroom: Hello · Compose · Expose · ...  */
+/* ---------------------------------------------------------- */
 const STEPS = [
-  ['Say hello', 'Book a package online or send us your project details. We reply within one working day.'],
-  ['Plan with care', 'We talk through your story, outfits, location and mood so the day feels easy.'],
-  ['The session', 'Relaxed, gentle direction. We make space for real moments to unfold.'],
-  ['Select & refine', 'You choose your favourite frames; we edit each one with patient, detailed care.'],
-  ['Yours to keep', 'Your finished images are delivered beautifully — ready to print, share and treasure.'],
+  ['Hello', 'Book a package online or send us your project details. We reply within one working day.'],
+  ['Compose', 'We plan your story together — outfits, location, mood and the moments that matter most.'],
+  ['Expose', 'The session itself: relaxed, gentle direction that leaves room for real moments to unfold.'],
+  ['Develop', 'You choose your favourite frames; we refine each one with patient, detailed retouching.'],
+  ['Print', 'Your finished images are delivered beautifully — ready to print, share and keep for decades.'],
 ];
 
 export function Process() {
@@ -204,12 +230,13 @@ export function Process() {
     <section ref={ref} className="section pr">
       <div className="container pr-grid">
         <div className="pr-head">
-          <span className="eyebrow">The REDmann experience</span>
-          <h2 className="pr-title">
-            From first hello
-            <br />
-            <em>to the final frame.</em>
+          <span className="eyebrow">(06) The REDmann experience</span>
+          <h2 className="h2">
+            From first hello <em>to the final print.</em>
           </h2>
+          <p className="muted" style={{ maxWidth: 380, marginBottom: 28 }}>
+            Five unhurried steps. Clear communication at every one of them.
+          </p>
           <Link to="/bookings#book" className="link">Start with step one</Link>
         </div>
         <div className="pr-steps">
@@ -218,7 +245,9 @@ export function Process() {
           </div>
           {STEPS.map(([t, d], i) => (
             <Reveal key={t} className="pr-step" delay={0.05}>
-              <span className="pr-num">{String(i + 1).padStart(2, '0')}</span>
+              <span className="pr-num">
+                <b>Step {String(i + 1).padStart(2, '0')}</b> / 05
+              </span>
               <h3>{t}</h3>
               <p className="muted">{d}</p>
             </Reveal>
@@ -232,7 +261,7 @@ export function Process() {
 /* ---------------------------------------------- */
 /* Selected frames: three columns, three speeds    */
 /* ---------------------------------------------- */
-export function FrameColumns({ projects }) {
+export function FrameColumns({ projects, categories = [] }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y1 = useTransform(scrollYProgress, [0, 1], [80, -160]);
@@ -245,8 +274,10 @@ export function FrameColumns({ projects }) {
       <div className="container">
         <div className="section-head">
           <div>
-            <span className="eyebrow">Selected frames</span>
-            <h2 className="h2">Recent moments</h2>
+            <span className="eyebrow">(07) Selected frames</span>
+            <h2 className="h2">
+              Recent <em>moments</em>
+            </h2>
           </div>
           <Link to="/portfolio" className="link">Open the portfolio</Link>
         </div>
@@ -256,13 +287,107 @@ export function FrameColumns({ projects }) {
               {col.map((pr) => (
                 <Link key={pr._id} to={`/portfolio/${pr.slug}`} className="fc-item hover-zoom" data-cursor="View">
                   <Img image={pr.cover} sizes="(max-width:760px) 50vw, 33vw" alt={pr.cover?.alt || pr.title} />
-                  <span className="fc-cap">{pr.title}</span>
+                  <span className="fc-cap">
+                    <span>{pr.title}</span>
+                    <span>{categories.find((k) => k.key === pr.category)?.label.split(' & ')[0]}</span>
+                  </span>
                 </Link>
               ))}
             </m.div>
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------- */
+/* Portrait packages as tear-off "print tickets"   */
+/* ---------------------------------------------- */
+export function PackagesTeaser({ packages }) {
+  const [setting, setSetting] = useState('studio');
+  const list = packages.filter((p) => p.category === 'portrait').sort((a, b) => a.order - b.order);
+  if (!list.length) return null;
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="pk-head">
+          <div>
+            <span className="eyebrow">(05) Portrait sessions</span>
+            <h2 className="h2">
+              Simply priced. <em>Beautifully kept.</em>
+            </h2>
+          </div>
+          <div className="toggle" role="group" aria-label="Studio or outdoor">
+            {['studio', 'outdoor'].map((s) => (
+              <button key={s} className={setting === s ? 'active' : ''} onClick={() => setSetting(s)}>
+                {s === 'studio' ? 'In studio' : 'Outdoor'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="packages">
+          {list.map((p, i) => (
+            <Reveal key={p._id} delay={i * 0.08} className={`pkg ${p.tier === 'signature' ? 'highlight' : ''}`}>
+              <div className="pkg-top">
+                <div className="pkg-tier">
+                  <span>No. {String(i + 1).padStart(2, '0')}</span>
+                  {p.tier === 'signature' && <span className="pkg-tag">Most loved</span>}
+                </div>
+                <div className="pkg-name">{p.name}</div>
+                <div className="pkg-price">
+                  {naira(setting === 'studio' ? p.studioPrice : p.outdoorPrice)}
+                  <small>{setting === 'studio' ? 'studio' : 'outdoor'}</small>
+                </div>
+              </div>
+              <div className="pkg-bottom">
+                <ul className="pkg-list">
+                  <li><span>Looks</span><span>{p.looks}</span></li>
+                  <li><span>Session</span><span>{p.durationHours} hour{p.durationHours > 1 ? 's' : ''}</span></li>
+                  <li><span>Edited images</span><span>{p.editedImages}</span></li>
+                </ul>
+                <Link to={`/bookings?category=portrait#book`} className="btn">
+                  Book {p.name}
+                </Link>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="pk-note">
+          Family and pre-wedding packages, plus custom quotes for weddings, events and film — <Link to="/bookings" className="link">see all pricing</Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------- */
+/* Closing CTA: a fan of prints opens on scroll    */
+/* ---------------------------------------------- */
+function FanPrint({ spread, k, img, unit }) {
+  const x = useTransform(spread, [0, 1], [0, k * unit]);
+  const rotate = useTransform(spread, [0, 1], [k * 2, k * 9]);
+  const y = useTransform(spread, [0, 1], [0, Math.abs(k) * 26]);
+  return (
+    <m.div className="fan-print" style={{ x, y, rotate, zIndex: 5 - Math.abs(k) }}>
+      <img src={pickSrc(img, 480)} alt="" loading="lazy" />
+    </m.div>
+  );
+}
+
+export function FanCTA({ images, children }) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
+  const spread = useSpring(scrollYProgress, { stiffness: 90, damping: 22 });
+  const unit = typeof window === 'undefined' ? 150 : Math.min(150, window.innerWidth * 0.16);
+  return (
+    <section ref={ref} className="cta-final">
+      <div className="fan" aria-hidden="true">
+        {images.slice(0, 5).map((img, i) => (
+          <FanPrint key={i} spread={spread} k={i - 2} img={img} unit={unit} />
+        ))}
+      </div>
+      <div className="container">{children}</div>
     </section>
   );
 }

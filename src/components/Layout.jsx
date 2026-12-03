@@ -10,7 +10,7 @@ const NAV = [
   ['/portfolio', 'Portfolio'],
   ['/services', 'Services'],
   ['/about', 'About'],
-  ['/bookings', 'Packages & Booking'],
+  ['/bookings', 'Packages'],
   ['/contact', 'Contact'],
 ];
 
@@ -63,17 +63,41 @@ function Header() {
               {label}
             </NavLink>
           ))}
-          <Link to="/bookings#book" className="btn btn-sm">
+          <Link to="/bookings#book" className="btn nav-cta">
             Book a Session
           </Link>
         </nav>
-        <button className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          <span />
-          <span />
-          <span />
-        </button>
+        <div className="header-right">
+          <LagosClock />
+          <Link to="/bookings#book" className="btn btn-sm">
+            Book a Session
+          </Link>
+          <button className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {open ? 'Close' : 'Menu'}
+            <span className="lines">
+              <span />
+              <span />
+            </span>
+          </button>
+        </div>
       </div>
     </header>
+  );
+}
+
+/** Live studio time in Lagos – a small "we're here" signal. Updates once a minute. */
+function LagosClock() {
+  const fmt = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit' }).format(new Date());
+  const [time, setTime] = useState(fmt);
+  useEffect(() => {
+    const id = setInterval(() => setTime(fmt()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className="clock" aria-label={`Lagos time ${time}`}>
+      <i />
+      Lagos {time}
+    </span>
   );
 }
 
@@ -83,11 +107,16 @@ function Footer() {
   return (
     <footer className="footer">
       <div className="container">
+        <div className="footer-cta">
+          <h2>
+            Have a story <em>worth keeping?</em>
+          </h2>
+          <a className="footer-mail" href={`mailto:${c.email}`}>
+            {c.email}
+          </a>
+        </div>
         <div className="footer-top">
           <div>
-            <span className="logo-word" style={{ fontFamily: 'var(--serif)', fontSize: 34 }}>
-              <b>RED</b>mann Studios
-            </span>
             <p className="footer-tag">
               Love in Every Frame.
               <br />
@@ -122,10 +151,13 @@ function Footer() {
             </ul>
           </div>
         </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} REDmann Studios. All rights reserved.</span>
-          <span>Photography · Cinematography · Creative Production</span>
-        </div>
+      </div>
+      <div className="footer-word" aria-hidden="true">
+        <b>RED</b>mann
+      </div>
+      <div className="footer-bottom container">
+        <span>© {new Date().getFullYear()} REDmann Studios · Lagos, Nigeria</span>
+        <span>Photography · Cinematography · Creative Production</span>
       </div>
     </footer>
   );

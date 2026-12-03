@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useApi, useMeta } from '../lib/hooks.js';
 import { useSite } from '../lib/SiteContext.jsx';
 import { Img, Reveal, Spinner } from '../components/ui.jsx';
-import { TitleReveal } from '../components/motion.jsx';
+import { PageHero, Parallax, TitleReveal } from '../components/motion.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import { embedUrl, prettyDate } from '../lib/format.js';
@@ -12,26 +12,25 @@ export function Portfolio() {
   const { settings } = useSite();
   const [params, setParams] = useSearchParams();
   const category = params.get('category') || '';
-  const { data, loading, error } = useApi(`/projects${category ? `?category=${category}` : ''}`);
+  // fetch once, filter in the browser so the category pills can show counts
+  const { data: all, loading, error } = useApi('/projects');
+  const data = (all || []).filter((p) => !category || p.category === category);
+  const count = (key) => (all || []).filter((p) => p.category === key).length;
   useMeta('Portfolio', 'Portrait, fashion, wedding, event, commercial and cinematography work by REDmann Studios, Lagos.');
   const cats = settings.meta.portfolioCategories;
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">Portfolio</span>
-          <TitleReveal className="h1" text="Love in every frame." italicLast />
-          <p className="lead">A selection of portraits, celebrations, campaigns and films — each one made with intention.</p>
-        </div>
-      </section>
+      <PageHero index="02" label="Portfolio" title="Love in every frame." accent={2} lead="A selection of portraits, celebrations, campaigns and films — each one made with intention." />
       <section className="section-sm" style={{ paddingTop: 0 }}>
         <div className="container">
           <div className="filters" role="tablist">
-            <button className={!category ? 'active' : ''} onClick={() => setParams({})}>All</button>
+            <button className={!category ? 'active' : ''} onClick={() => setParams({})}>
+              All <sup>{all?.length ?? ''}</sup>
+            </button>
             {cats.map((c) => (
               <button key={c.key} className={category === c.key ? 'active' : ''} onClick={() => setParams({ category: c.key })}>
-                {c.label}
+                {c.label} <sup>{all ? count(c.key) : ''}</sup>
               </button>
             ))}
           </div>
@@ -43,9 +42,9 @@ export function Portfolio() {
             <p className="muted center" style={{ padding: '60px 0' }}>New work in this category is coming soon.</p>
           ) : (
             <div className="masonry">
-              {data.map((p) => (
-                <Reveal key={p._id}>
-                  <ProjectCard project={p} sizes="(max-width:760px) 100vw, 33vw" />
+              {data.map((p, i) => (
+                <Reveal key={p._id} delay={(i % 3) * 0.08}>
+                  <ProjectCard project={p} index={i} sizes="(max-width:760px) 100vw, 33vw" />
                 </Reveal>
               ))}
             </div>
@@ -78,20 +77,40 @@ export function ProjectDetail() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container split split-wide" style={{ alignItems: 'end' }}>
-          <div>
-            <Link to={`/portfolio?category=${p.category}`} className="eyebrow">{cat?.label}</Link>
-            <h1 className="h1">{p.title}</h1>
-          </div>
-          <div>
-            {p.summary && <p className="lead">{p.summary}</p>}
-            <p className="small muted" style={{ margin: 0 }}>
-              {[p.client, p.location, p.shotOn && prettyDate(p.shotOn, { month: 'long', year: 'numeric' })].filter(Boolean).join(' · ')}
-            </p>
-          </div>
+      <section className="page-hero" style={{ paddingBottom: 40 }}>
+        <div className="container">
+          <Reveal className="page-index" y={10}>
+            <Link to="/portfolio">
+              <b>(02)</b>
+            </Link>
+            <i />
+            <Link to={`/portfolio?category=${p.category}`}>{cat?.label}</Link>
+          </Reveal>
+          <TitleReveal className="display" text={p.title} accent={p.title.split(' ').length > 1 ? 1 : 0} />
         </div>
       </section>
+
+      {p.cover && (
+        <div className="proj-cover">
+          <Parallax speed={60} style={{ position: 'absolute', inset: '-8% 0' }}>
+            <Img image={p.cover} sizes="100vw" eager alt={p.cover.alt || p.title} style={{ height: '100%' }} />
+          </Parallax>
+        </div>
+      )}
+
+      <div className="container">
+        <div className="proj-meta">
+          <div><span>Category</span><b>{cat?.label.split(' & ')[0]}</b></div>
+          <div><span>Location</span><b>{p.location || 'Lagos'}</b></div>
+          <div><span>Client</span><b>{p.client || 'Private'}</b></div>
+          <div><span>Frames</span><b>{gallery.length}</b></div>
+        </div>
+        {p.summary && (
+          <Reveal className="narrow" style={{ marginBottom: 48 }}>
+            <p className="statement" style={{ fontSize: 'clamp(28px,3vw,44px)' }}>{p.summary}</p>
+          </Reveal>
+        )}
+      </div>
 
       {video && (
         <div className="container" style={{ marginBottom: 40 }}>
@@ -122,7 +141,9 @@ export function ProjectDetail() {
 
       <section className="section band-paper center">
         <div className="container narrow">
-          <h2 className="h1">Have a story like this?</h2>
+          <h2 className="h2">
+            Have a story <em>like this?</em>
+          </h2>
           <p className="lead" style={{ margin: '18px 0 30px' }}>We'd love to hear about it.</p>
           <div className="btn-row" style={{ justifyContent: 'center' }}>
             <Link to="/bookings#book" className="btn">Book a Session</Link>

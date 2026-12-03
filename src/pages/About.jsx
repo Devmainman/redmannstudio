@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useMeta } from '../lib/hooks.js';
 import { useSite } from '../lib/SiteContext.jsx';
 import { Img, Reveal } from '../components/ui.jsx';
-import { Parallax, ScrollWords, TitleReveal } from '../components/motion.jsx';
+import { Parallax, ScrollWords, PageHero, TitleReveal } from '../components/motion.jsx';
 
 export default function About() {
   const { settings } = useSite();
@@ -11,12 +11,7 @@ export default function About() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">About REDmann</span>
-          <TitleReveal className="display" text="Every story deserves care." italicLast />
-        </div>
-      </section>
+      <PageHero index="04" label="About REDmann" title="Every story deserves care." accent={1} display />
 
       <section className="section-sm" style={{ paddingTop: 0 }}>
         <div className="container split">
@@ -63,8 +58,9 @@ export default function About() {
             </div>
           </div>
           <div className="values">
-            {(about.values || []).map((v) => (
+            {(about.values || []).map((v, i) => (
               <div key={v.title}>
+                <span className="v-num">({String(i + 1).padStart(2, '0')})</span>
                 <h3>{v.title}</h3>
                 <p className="muted" style={{ margin: 0 }}>{v.text}</p>
               </div>

@@ -22,7 +22,7 @@ export function Reveal({ as = 'div', delay = 0, y = 28, className = '', children
 }
 
 /** Headline whose words slide up from a mask. */
-export function TitleReveal({ text, as = 'h1', className = '', delay = 0, italicLast = false }) {
+export function TitleReveal({ text, as = 'h1', className = '', delay = 0, italicLast = false, accent = italicLast ? 1 : 0 }) {
   const reduce = useReducedMotion();
   const Tag = as;
   const words = String(text).split(' ');
@@ -33,7 +33,7 @@ export function TitleReveal({ text, as = 'h1', className = '', delay = 0, italic
           <span className="word-mask" aria-hidden="true">
             <m.span
               className="word-inner"
-              style={italicLast && i === words.length - 1 ? { fontStyle: 'italic', color: 'var(--oxblood)' } : undefined}
+              style={i >= words.length - accent ? { fontStyle: 'italic', color: 'var(--oxblood)' } : undefined}
               initial={reduce ? false : { y: '110%' }}
               whileInView={{ y: '0%' }}
               viewport={{ once: true }}
@@ -59,19 +59,35 @@ function Word({ children, progress, range }) {
   );
 }
 
-/** Paragraph that lights up word-by-word as it scrolls through the viewport. */
-export function ScrollWords({ text, className = '', emphasis = [] }) {
+/**
+ * Paragraph that lights up word-by-word as it scrolls through the viewport.
+ * Tokens like "@0" insert a small rounded photo chip from `chips`.
+ */
+export function ScrollWords({ text, className = '', emphasis = [], chips = [] }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] });
   const words = text.split(' ');
+  const label = words.filter((w) => !/^@\d+$/.test(w)).join(' ');
   return (
-    <p ref={ref} className={className} aria-label={text}>
+    <p ref={ref} className={className} aria-label={label}>
       <span aria-hidden="true">
-        {words.map((w, i) => (
-          <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
-            {emphasis.includes(i) ? <em>{w}</em> : w}
-          </Word>
-        ))}
+        {words.map((w, i) => {
+          const chip = w.match(/^@(\d+)$/);
+          const range = [i / words.length, (i + 1) / words.length];
+          if (chip) {
+            const src = chips[Number(chip[1])];
+            return src ? (
+              <Word key={i} progress={scrollYProgress} range={range}>
+                <span className="chip"><img src={src} alt="" loading="lazy" /></span>
+              </Word>
+            ) : null;
+          }
+          return (
+            <Word key={i} progress={scrollYProgress} range={range}>
+              {emphasis.includes(i) ? <em>{w}</em> : w}
+            </Word>
+          );
+        })}
       </span>
     </p>
   );
@@ -192,3 +208,27 @@ export function Curtain({ first }) {
 }
 
 export { EASE };
+
+/** Shared hero for inner pages: (index) — label, big title with italic accent words, intro. */
+export function PageHero({ index, label, title, accent = 2, display = false, lead, aside }) {
+  return (
+    <section className="page-hero">
+      <div className="container">
+        <Reveal className="page-index" y={10}>
+          <b>({index})</b>
+          <i />
+          <span>{label}</span>
+        </Reveal>
+        <div className="page-hero-grid">
+          <TitleReveal className={display ? 'display' : 'h1'} text={title} accent={accent} />
+          {aside && <Reveal delay={0.3}>{aside}</Reveal>}
+        </div>
+        {lead && (
+          <Reveal delay={0.25}>
+            <p className="lead">{lead}</p>
+          </Reveal>
+        )}
+      </div>
+    </section>
+  );
+}

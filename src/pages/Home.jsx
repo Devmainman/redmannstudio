@@ -5,7 +5,8 @@ import { useApi, useMeta } from '../lib/hooks.js';
 import { useSite } from '../lib/SiteContext.jsx';
 import { Marquee, Magnetic, Reveal, ScrollWords, TitleReveal } from '../components/motion.jsx';
 import Hero3D from '../components/home/Hero3D.jsx';
-import { Aperture, FrameColumns, HorizontalWork, Process, ServicesIndex } from '../components/home/Story.jsx';
+import { Aperture, FanCTA, FrameColumns, HorizontalWork, PackagesTeaser, Process, ServicesIndex } from '../components/home/Story.jsx';
+import { pickSrc } from '../lib/images.js';
 
 function Testimonials({ items }) {
   const [i, setI] = useState(0);
@@ -46,50 +47,61 @@ export default function Home() {
   const all = useApi('/projects?limit=24');
   const services = useApi('/services');
   const testimonials = useApi('/testimonials');
+  const packages = useApi('/packages');
 
   const projects = all.data || (all.error ? [] : null);
-  const featured = (projects || []).filter((p) => p.featured).slice(0, 6);
+  const featured = (projects || []).filter((p) => p.featured).slice(0, 8);
   const others = (projects || []).filter((p) => !p.featured);
   const apertureImage = settings.hero?.image || featured[0]?.cover;
   const categories = settings.meta.portfolioCategories;
+  const chips = (projects || []).slice(0, 3).map((p) => pickSrc(p.cover, 320));
+  const fanImages = (projects || []).slice(2, 7).map((p) => p.cover);
 
   return (
     <>
-      {/* 1 · Walk through the frames (3D) */}
+      {/* Walk through the frames (3D) */}
       <Hero3D hero={settings.hero} projects={projects} />
 
-      {/* 2 · What we make */}
-      <Marquee className="marquee-big" items={['Portraits', 'Families', 'Pre-Weddings', 'Weddings', 'Events', 'Fashion', 'Commercial', 'Film']} />
+      {/* What we make */}
+      <Marquee className="marquee-big" speed={46} items={['Portraits', 'Families', 'Pre-Weddings', 'Weddings', 'Events', 'Fashion', 'Commercial', 'Film']} />
 
-      {/* 3 · Manifesto, lit word by word */}
+      {/* (01) Manifesto, lit word by word, with photo chips set into the sentence */}
       <section className="section manifesto">
-        <div className="container">
-          <span className="eyebrow">REDmann Studios · Lagos</span>
-          <ScrollWords
-            className="manifesto-text"
-            text="We believe every person, moment and story deserves thoughtful attention — regardless of status, background or influence. A graduation, a growing family, a wedding, a campaign: each one treated with love."
-            emphasis={[8, 9, 30]}
-          />
-          <Reveal className="manifesto-foot">
-            <p className="lead">{settings.intro}</p>
-            <Link to="/about" className="link">Read our story</Link>
-          </Reveal>
+        <div className="container kicker">
+          <div className="kicker-label">
+            <b>(01)</b>
+            <span>Philosophy</span>
+          </div>
+          <div>
+            <ScrollWords
+              className="manifesto-text"
+              chips={chips}
+              text="We believe every person @0 moment and story deserves thoughtful attention — whatever their status, background or influence. A graduation, @1 a growing family, a wedding, a campaign @2 each one treated with love."
+              emphasis={[9, 10, 33]}
+            />
+            <Reveal className="manifesto-foot">
+              <p className="lead" style={{ margin: 0 }}>{settings.intro}</p>
+              <Link to="/about" className="link">Read our story</Link>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      {/* 4 · Love · Care · Timelessness through an opening aperture */}
+      {/* (02) Love · Care · Timelessness through an opening aperture */}
       {apertureImage && <Aperture image={apertureImage} />}
 
-      {/* 5 · Featured stories, horizontal */}
+      {/* (03) Featured stories on a film strip */}
       {featured.length > 0 && <HorizontalWork projects={featured} categories={categories} />}
 
-      {/* 6 · Services index */}
+      {/* (04) Services index */}
       <section className="section">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="eyebrow">Services</span>
-              <TitleReveal as="h2" className="h2" text="What we create" />
+              <span className="eyebrow">(04) Services</span>
+              <h2 className="h2">
+                What we <em>create</em>
+              </h2>
             </div>
             <Link to="/services" className="link">All services & details</Link>
           </div>
@@ -97,31 +109,31 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7 · Process */}
+      {/* (05) Portrait packages */}
+      {packages.data && <PackagesTeaser packages={packages.data} />}
+
+      {/* (06) Process */}
       <Process />
 
-      {/* 8 · Parallax columns */}
-      {others.length > 2 && <FrameColumns projects={others} />}
+      {/* (07) Parallax columns */}
+      {others.length > 2 && <FrameColumns projects={others} categories={categories} />}
 
-      {/* 9 · Testimonials */}
+      {/* Testimonials (only once real ones are published) */}
       {testimonials.data?.length > 0 && <Testimonials items={testimonials.data} />}
 
-      {/* 10 · Closing call to action */}
-      <section className="cta-final">
-        <Marquee className="marquee-cta" speed={30} items={['Love in every frame', 'Care in every detail']} />
-        <div className="container center cta-final-inner">
-          <TitleReveal as="h2" className="cta-title" text="Let's create something timeless" italicLast />
-          <Reveal delay={0.2}>
-            <p className="lead">Book a portrait, family or pre-wedding session online — or tell us about your wedding, event or production.</p>
-            <div className="btn-row" style={{ justifyContent: 'center' }}>
-              <Magnetic>
-                <Link to="/bookings#book" className="btn btn-light">Book a Session</Link>
-              </Magnetic>
-              <Link to="/bookings#enquire" className="btn btn-outline-light">Request a Quote</Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {/* Closing call to action */}
+      <FanCTA images={fanImages}>
+        <TitleReveal as="h2" className="cta-title" text="Let's create something timeless" italicLast />
+        <Reveal delay={0.2}>
+          <p className="lead">Book a portrait, family or pre-wedding session online — or tell us about your wedding, event or production.</p>
+          <div className="btn-row">
+            <Magnetic>
+              <Link to="/bookings#book" className="btn">Book a Session</Link>
+            </Magnetic>
+            <Link to="/bookings#enquire" className="btn btn-ghost">Request a Quote</Link>
+          </div>
+        </Reveal>
+      </FanCTA>
     </>
   );
 }

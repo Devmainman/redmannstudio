@@ -4,7 +4,7 @@ import { useApi, useMeta } from '../lib/hooks.js';
 import { useSite, whatsappLink } from '../lib/SiteContext.jsx';
 import { api, qs } from '../lib/api.js';
 import { Field, Spinner, useSpamFields } from '../components/ui.jsx';
-import { TitleReveal } from '../components/motion.jsx';
+import { PageHero, TitleReveal } from '../components/motion.jsx';
 import { addDays, lagosToday, naira, prettyDate, prettyTime } from '../lib/format.js';
 
 const CAT_COPY = {
@@ -29,19 +29,29 @@ function PackageCards({ packages, category, onChoose }) {
         </div>
       </div>
       <div className="packages">
-        {list.map((p) => (
+        {list.map((p, i) => (
           <div key={p._id} className={`pkg ${p.tier === 'signature' ? 'highlight' : ''}`}>
-            {p.tier === 'signature' && <span className="pkg-tag">Most loved</span>}
-            <div className="pkg-name">{p.name}</div>
-            <div className="pkg-price">{naira(setting === 'studio' ? p.studioPrice : p.outdoorPrice)}</div>
-            <div className="small muted">{setting === 'studio' ? 'Studio session' : 'Outdoor session · location costs separate'}</div>
-            <ul className="pkg-list">
-              <li><span>Looks</span><span>{p.looks}</span></li>
-              <li><span>Session duration</span><span>{p.durationHours} hour{p.durationHours > 1 ? 's' : ''}</span></li>
-              <li><span>Edited images</span><span>{p.editedImages}</span></li>
-              <li><span>{setting === 'studio' ? 'Outdoor' : 'Studio'} price</span><span>{naira(setting === 'studio' ? p.outdoorPrice : p.studioPrice)}</span></li>
-            </ul>
-            <button className="btn" onClick={() => onChoose(p, setting)}>Choose {p.name}</button>
+            <div className="pkg-top">
+              <div className="pkg-tier">
+                <span>No. {String(i + 1).padStart(2, '0')}</span>
+                {p.tier === 'signature' && <span className="pkg-tag">Most loved</span>}
+              </div>
+              <div className="pkg-name">{p.name}</div>
+              <div className="pkg-price">
+                {naira(setting === 'studio' ? p.studioPrice : p.outdoorPrice)}
+                <small>{setting === 'studio' ? 'studio' : 'outdoor'}</small>
+              </div>
+              <div className="small muted">{setting === 'studio' ? 'At the REDmann studio' : 'Location & transport costs separate'}</div>
+            </div>
+            <div className="pkg-bottom">
+              <ul className="pkg-list">
+                <li><span>Looks</span><span>{p.looks}</span></li>
+                <li><span>Session</span><span>{p.durationHours} hour{p.durationHours > 1 ? 's' : ''}</span></li>
+                <li><span>Edited images</span><span>{p.editedImages}</span></li>
+                <li><span>{setting === 'studio' ? 'Outdoor' : 'Studio'} price</span><span>{naira(setting === 'studio' ? p.outdoorPrice : p.studioPrice)}</span></li>
+              </ul>
+              <button className="btn" onClick={() => onChoose(p, setting)}>Choose {p.name}</button>
+            </div>
           </div>
         ))}
       </div>
@@ -286,7 +296,7 @@ function BookingWizard({ packages, initial }) {
             )}
 
             <div className="wizard-nav">
-              {step > 0 ? <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>Back</button> : <span />}
+              {step > 0 ? <button type="button" className="btn btn-ghost no-arrow" onClick={() => setStep(step - 1)}>Back</button> : <span />}
               {step < 3 ? (
                 <button type="button" className="btn" disabled={!canNext} onClick={() => setStep(step + 1)}>Continue</button>
               ) : (
@@ -399,15 +409,7 @@ export default function Bookings() {
 
   return (
     <>
-      <section className="page-hero">
-        <div className="container">
-          <span className="eyebrow">Packages & Booking</span>
-          <TitleReveal className="h1" text="Clear pricing. Careful service." italicLast />
-          <p className="lead">
-            Portrait, family and pre-wedding sessions can be booked online. Weddings, events, fashion, commercial and film projects receive a tailored quotation.
-          </p>
-        </div>
-      </section>
+      <PageHero index="05" label="Packages & Booking" title="Clear pricing. Careful service." accent={2} lead="Portrait, family and pre-wedding sessions can be booked online. Weddings, events, fashion, commercial and film projects receive a tailored quotation." />
 
       <section className="section-sm" style={{ paddingTop: 0 }}>
         <div className="container">

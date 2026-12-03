@@ -47,7 +47,7 @@ export default function Hero3D({ hero = {}, projects }) {
     if (mode !== '3d' || !projects) return;
     let dispose;
     let cancelled = false;
-    const urls = projects.map((pr) => pickSrc(pr.cover, 640)).filter(Boolean);
+    const urls = projects.map((pr) => pickSrc(pr.cover, 480)).filter(Boolean); // small textures load fast
     const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 120));
     const handle = idle(() =>
       import('../../three/frameTunnel.js').then(({ createFrameTunnel }) => {
@@ -121,20 +121,35 @@ export default function Hero3D({ hero = {}, projects }) {
               </span>
             ))}
           </h1>
-          <m.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 0.8 }}>
+          <m.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25, duration: 0.9, ease: EASE }}>
+            <p className="h3d-tagline">Photography and film for the people, moments and stories that matter — made with care in Lagos.</p>
             {ctas}
           </m.div>
         </m.div>
 
+        {/* camera viewfinder framing the whole stage */}
+        <m.div className="vf" aria-hidden="true" initial={reduce ? false : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.6, duration: 1.2, ease: EASE }}>
+          <i />
+          <i />
+          <i />
+          <i />
+          <span className="vf-rec">
+            <b /> Live view
+          </span>
+          <span className="vf-focus">ISO 100 · 1/125 · f/2.8</span>
+        </m.div>
+
         <m.div className="h3d-overlay h3d-mid" style={{ opacity: t2Opacity, y: t2Y }} aria-hidden="true">
+          <span className="eyebrow">Portraits · Weddings · Events · Film</span>
           <p className="h3d-statement">
             Every portrait, every vow,
             <br />
-            every campaign — <em>a story.</em>
+            every celebration — <em>a story.</em>
           </p>
         </m.div>
 
         <m.div className="h3d-overlay" style={{ opacity: t3Opacity, y: t3Y }}>
+          <span className="eyebrow">Love &amp; Timelessness</span>
           <p className="h3d-statement">
             Your story,
             <br />
@@ -154,7 +169,7 @@ export default function Hero3D({ hero = {}, projects }) {
           <div className="h3d-bar">
             <m.i style={{ scaleX: bar }} />
           </div>
-          <span>Lagos, Nigeria</span>
+          <span>Scroll · Lagos, Nigeria</span>
         </div>
       </div>
     </section>
