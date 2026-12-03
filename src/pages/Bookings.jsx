@@ -4,6 +4,7 @@ import { useApi, useMeta } from '../lib/hooks.js';
 import { useSite, whatsappLink } from '../lib/SiteContext.jsx';
 import { api, qs } from '../lib/api.js';
 import { Field, Spinner, useSpamFields } from '../components/ui.jsx';
+import { TitleReveal } from '../components/motion.jsx';
 import { addDays, lagosToday, naira, prettyDate, prettyTime } from '../lib/format.js';
 
 const CAT_COPY = {
@@ -401,7 +402,7 @@ export default function Bookings() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">Packages & Booking</span>
-          <h1 className="h1">Clear pricing. Careful service.</h1>
+          <TitleReveal className="h1" text="Clear pricing. Careful service." italicLast />
           <p className="lead">
             Portrait, family and pre-wedding sessions can be booked online. Weddings, events, fashion, commercial and film projects receive a tailored quotation.
           </p>

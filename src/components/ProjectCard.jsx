@@ -6,7 +6,7 @@ export default function ProjectCard({ project, sizes, wide = false }) {
   const { settings } = useSite();
   const cat = settings.meta.portfolioCategories.find((c) => c.key === project.category)?.label;
   return (
-    <Link to={`/portfolio/${project.slug}`} className={`card hover-zoom ${wide ? 'wide' : ''}`}>
+    <Link to={`/portfolio/${project.slug}`} className={`card hover-zoom ${wide ? "wide" : ""}`} data-cursor="View">
       <Img image={project.cover} sizes={sizes} alt={project.cover?.alt || project.title} />
       <div className="card-meta">
         <span className="card-title">{project.title}</span>

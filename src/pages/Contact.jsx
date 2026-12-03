@@ -3,6 +3,7 @@ import { useMeta } from '../lib/hooks.js';
 import { useSite, whatsappLink } from '../lib/SiteContext.jsx';
 import { api } from '../lib/api.js';
 import { Field, useSpamFields } from '../components/ui.jsx';
+import { TitleReveal } from '../components/motion.jsx';
 
 export default function Contact() {
   const { settings } = useSite();
@@ -29,7 +30,7 @@ export default function Contact() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">Contact</span>
-          <h1 className="h1">Let's talk about your story.</h1>
+          <TitleReveal className="h1" text="Let's talk about your story." italicLast />
           <p className="lead">Send us a message, WhatsApp us, or say hello on Instagram. We usually reply within one working day.</p>
         </div>
       </section>

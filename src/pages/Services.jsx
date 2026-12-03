@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useApi, useMeta } from '../lib/hooks.js';
 import { Img, Reveal, Spinner } from '../components/ui.jsx';
+import { Parallax, TitleReveal } from '../components/motion.jsx';
 import { naira } from '../lib/format.js';
 
 export default function Services() {
@@ -12,7 +13,7 @@ export default function Services() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">Services</span>
-          <h1 className="h1">Photography & film, made with care.</h1>
+          <TitleReveal className="h1" text="Photography & film, made with care." italicLast />
           <p className="lead">
             From intimate portraits to full-scale productions. Standard portrait, family and pre-wedding sessions can be booked online; everything else
             receives a tailored quotation.
@@ -24,8 +25,10 @@ export default function Services() {
           {loading && <Spinner />}
           {(data || []).map((s, i) => (
             <div className="svc-row" id={s.key} key={s._id}>
-              <Reveal className="svc-row-media">
-                <Img image={s.image} alt={s.image?.alt || s.title} sizes="(max-width:860px) 100vw, 50vw" />
+              <Reveal className="svc-row-media parallax-frame">
+                <Parallax speed={40}>
+                  <Img image={s.image} alt={s.image?.alt || s.title} sizes="(max-width:860px) 100vw, 50vw" />
+                </Parallax>
               </Reveal>
               <Reveal>
                 <span className="eyebrow">{String(i + 1).padStart(2, '0')}</span>

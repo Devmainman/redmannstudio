@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import { LazyMotion, domAnimation } from 'motion/react';
 import App from './App.jsx';
 import { SiteProvider } from './lib/SiteContext.jsx';
 import { AuthProvider } from './lib/AuthContext.jsx';
@@ -26,7 +27,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <SiteProvider>
         <AuthProvider>
-          <App />
+          <LazyMotion features={domAnimation} strict>
+            <App />
+          </LazyMotion>
         </AuthProvider>
       </SiteProvider>
     </BrowserRouter>

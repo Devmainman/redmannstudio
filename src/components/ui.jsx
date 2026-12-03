@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef } from 'react';
-import { useReveal } from '../lib/hooks.js';
 
 /** Responsive, lazy-loaded image with fade-in */
 export function Img({ image, sizes = '(max-width: 760px) 100vw, 50vw', eager = false, className = '', style, alt }) {
@@ -29,14 +28,8 @@ export function Img({ image, sizes = '(max-width: 760px) 100vw, 50vw', eager = f
   );
 }
 
-export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
-  const ref = useReveal();
-  return (
-    <Tag ref={ref} className={`reveal ${className}`} {...rest}>
-      {children}
-    </Tag>
-  );
-}
+// Scroll reveal now powered by Motion (see ./motion.jsx)
+export { Reveal } from './motion.jsx';
 
 export function Field({ label, error, hint, children, className = '' }) {
   return (

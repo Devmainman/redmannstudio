@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useApi, useMeta } from '../lib/hooks.js';
 import { useSite } from '../lib/SiteContext.jsx';
 import { Img, Reveal, Spinner } from '../components/ui.jsx';
+import { TitleReveal } from '../components/motion.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import { embedUrl, prettyDate } from '../lib/format.js';
@@ -20,7 +21,7 @@ export function Portfolio() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">Portfolio</span>
-          <h1 className="h1">Love in every frame.</h1>
+          <TitleReveal className="h1" text="Love in every frame." italicLast />
           <p className="lead">A selection of portraits, celebrations, campaigns and films — each one made with intention.</p>
         </div>
       </section>

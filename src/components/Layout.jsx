@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSite, whatsappLink } from '../lib/SiteContext.jsx';
 import { WhatsAppIcon } from './ui.jsx';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import { Curtain, CursorLabel } from './motion.jsx';
 
 const NAV = [
   ['/portfolio', 'Portfolio'],
@@ -25,21 +28,33 @@ export function Logo() {
 function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // hide the header while scrolling down, bring it back when scrolling up
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 160);
+        last = y;
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) window.__lenis?.stop();
+    else window.__lenis?.start();
   }, [open]);
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''} ${open ? 'menu-open' : ''}`}>
+    <header className={`site-header ${scrolled ? 'scrolled' : ''} ${open ? 'menu-open' : ''} ${hidden && !open ? 'is-hidden' : ''}`}>
       <div className="container bar">
         <Logo />
         <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
@@ -126,25 +141,51 @@ function WhatsAppButton() {
   );
 }
 
+// Show the wordmark intro only on the first page of a visit
+const firstVisit = typeof sessionStorage !== 'undefined' && !sessionStorage.getItem('rm_intro');
+if (firstVisit) sessionStorage.setItem('rm_intro', '1');
+
 export default function Layout() {
   const { pathname, hash } = useLocation();
+  const [routeCount, setRouteCount] = useState(0);
+
+  // Smooth, weighted scrolling (wheel only — touch keeps native momentum)
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ lerp: 0.11, smoothWheel: true, autoRaf: true });
+    window.__lenis = lenis;
+    return () => {
+      lenis.destroy();
+      window.__lenis = undefined;
+    };
+  }, []);
+
+  useEffect(() => {
+    setRouteCount((c) => c + 1);
+  }, [pathname]);
+
+  useEffect(() => {
+    const lenis = window.__lenis;
     if (hash) {
       const el = document.getElementById(hash.slice(1));
-      if (el) return void setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 60);
+      if (el) {
+        return void setTimeout(() => (lenis ? lenis.scrollTo(el, { offset: -90 }) : el.scrollIntoView({ behavior: 'smooth' })), 80);
+      }
     }
-    window.scrollTo(0, 0);
+    lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : window.scrollTo(0, 0);
   }, [pathname, hash]);
 
   return (
     <>
       <a href="#main" className="skip">Skip to content</a>
+      <Curtain key={pathname} first={firstVisit && routeCount <= 1} />
       <Header />
       <main id="main">
         <Outlet />
       </main>
       <Footer />
       <WhatsAppButton />
+      <CursorLabel />
     </>
   );
 }

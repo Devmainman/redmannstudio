@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useMeta } from '../lib/hooks.js';
 import { useSite } from '../lib/SiteContext.jsx';
 import { Img, Reveal } from '../components/ui.jsx';
+import { Parallax, ScrollWords, TitleReveal } from '../components/motion.jsx';
 
 export default function About() {
   const { settings } = useSite();
@@ -13,15 +14,17 @@ export default function About() {
       <section className="page-hero">
         <div className="container">
           <span className="eyebrow">About REDmann</span>
-          <h1 className="display" style={{ maxWidth: 980 }}>
-            Every story deserves <em style={{ color: 'var(--oxblood)' }}>care.</em>
-          </h1>
+          <TitleReveal className="display" text="Every story deserves care." italicLast />
         </div>
       </section>
 
       <section className="section-sm" style={{ paddingTop: 0 }}>
         <div className="container split">
-          <Img image={about.image || { src: 'https://picsum.photos/seed/redmann-about/1200/1500', alt: '' }} style={{ aspectRatio: '4/5' }} />
+          <div className="parallax-frame">
+            <Parallax speed={50}>
+              <Img image={about.image || { src: 'https://picsum.photos/seed/redmann-about/1200/1500', alt: '' }} style={{ aspectRatio: '4/5' }} />
+            </Parallax>
+          </div>
           <Reveal>
             <span className="eyebrow">Our story</span>
             <p className="lead">{about.story}</p>
@@ -33,12 +36,14 @@ export default function About() {
 
       <section className="section band-wine">
         <div className="container split">
-          <Reveal>
+          <div>
             <span className="eyebrow">The meaning of Love & Care</span>
-            <p className="statement">
-              The value of a story is not measured by status, wealth or influence — <em>only by the people in it.</em>
-            </p>
-          </Reveal>
+            <ScrollWords
+              className="statement"
+              text="The value of a story is not measured by status, wealth or influence — only by the people in it."
+              emphasis={[14, 15, 16, 17, 18, 19]}
+            />
+          </div>
           <Reveal>
             <p className="lead" style={{ color: 'rgba(242,237,229,.85)' }}>{settings.philosophy?.body}</p>
             <p style={{ color: 'rgba(242,237,229,.75)' }}>
