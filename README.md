@@ -33,9 +33,26 @@ Vite forwards `/api` and `/uploads` requests to the API at `http://localhost:505
 - **Hero image, About text, contact details, blocked dates, time slots:** Admin → Site settings.
 - **Testimonials:** Admin → Testimonials. Only published ones appear on the site.
 
-## Production build
+## Deploying to Vercel
+
+Deploy the API (`redmannbackend`) first, because this site needs its URL.
+
+1. On vercel.com, choose **Add New → Project** and import `redmannstudio`. The Vite preset is detected (settings are also in `vercel.json`).
+2. Under **Settings → Environment Variables**, add:
+   | Variable | Value |
+   |---|---|
+   | `VITE_API_URL` | API origin, e.g. `https://redmann-api.vercel.app` (no trailing slash). **Required**: the build fails without it |
+   | `VITE_GA_ID` | optional, a Google Analytics 4 ID |
+3. **Deploy.**
+4. **Domain:** add `redmannstudios.com` (and `www`) under Settings → Domains. Optionally give the API `api.redmannstudios.com`.
+5. **Back in the API project:** set `CLIENT_URL` to this site's exact URL(s), e.g. `https://redmannstudios.com,https://www.redmannstudios.com`, then redeploy the API. CORS and the Paystack/email links depend on it.
+6. **Google Search Console:** submit the sitemap at `https://<api-domain>/sitemap.xml`. It is generated from live portfolio projects.
+
+`vercel.json` adds the single-page-app fallback (so `/portfolio/...` and `/admin/...` work on refresh), long-term caching for built assets, security headers, and `noindex` on `/admin`.
+
+`VITE_*` variables are baked in when the site is built. After changing one, **redeploy**.
+
+Local production check:
 ```bash
-VITE_API_URL=https://api.yourdomain.com npm run build    # outputs dist/
+VITE_API_URL=http://localhost:5050 npm run build && npm run preview
 ```
-Deploy `dist/` to Netlify, Vercel or Cloudflare Pages, with a single-page-app fallback to `index.html`.
-Set `VITE_GA_ID` to turn on Google Analytics 4.

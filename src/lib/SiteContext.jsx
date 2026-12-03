@@ -3,7 +3,15 @@ import { api } from './api.js';
 
 const SiteContext = createContext(null);
 
+// Used until /api/settings responds (or if the API is unreachable)
 const fallback = {
+  hero: {
+    eyebrow: 'Photography · Cinematography · Creative Production',
+    title: 'Love in Every Frame.',
+    subtitle: 'Care in Every Detail.',
+  },
+  pricing: { depositPercent: 70, extraImagePrice: 10000, notes: [] },
+  booking: { minNoticeDays: 2 },
   contact: { email: 'bookredmann@gmail.com', phone: '08062352619', whatsapp: '2348062352619', instagram: 'redmannstudio', location: 'Lagos, Nigeria' },
   meta: { portfolioCategories: [], packageCategories: [], customServices: [] },
 };
