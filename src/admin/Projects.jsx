@@ -68,7 +68,7 @@ export function AdminProjectEdit() {
   const nav = useNavigate();
   const toast = useToast();
   const { settings } = useSite();
-  const { upload, uploading } = useUploader();
+  const { upload, uploading, progress } = useUploader();
   const [p, setP] = useState(isNew ? EMPTY : null);
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
@@ -153,7 +153,7 @@ export function AdminProjectEdit() {
       </div>
       <div className="panel">
         <h2>Images ({p.images.length})</h2>
-        <DropZone onFiles={addFiles} label={uploading ? 'Uploading & optimising…' : undefined} />
+        <DropZone onFiles={addFiles} label={uploading ? `Uploading & optimising ${progress}…` : undefined} />
         <div className="thumbs" style={{ marginTop: 14 }}>
           {p.images.map((img, i) => (
             <div key={img.src} className={`thumb ${p.cover?.src === img.src ? 'cover' : ''}`}>
